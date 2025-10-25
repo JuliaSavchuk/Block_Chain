@@ -1,0 +1,15 @@
+@model Block_Chain.Models.Block
+
+<h1>Редагувати блок</h1>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Index" />
+    <div>
+        <label asp-for="Data">Дані блоку</label>
+        <input asp-for="Data" class="form-control" />
+    </div>
+    <div>
+        <input type="submit" value="Зберегти" class="btn btn-primary" />
+        <a asp-action="Index" class="btn btn-secondary">Скасувати</a>
+    </div>
+</form>

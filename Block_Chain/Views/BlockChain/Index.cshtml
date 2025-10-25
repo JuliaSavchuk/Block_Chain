@@ -1,0 +1,100 @@
+﻿@model IEnumerable<Block_Chain.Models.Block>
+<h1>Index</h1>
+
+<style>
+    .block-valid {
+        background-color: #90EE90;
+        color: #0c4128;
+    }
+    .block-edited {
+        background-color: #FFFF99;
+        color: #af5308;
+    }
+    .block-after-edited {
+        background-color: #FF9999;
+        color: #6a1a21;
+    }
+</style>
+<form method="post" asp-action="Add">
+    <input type="text" name="data" placeholder="Введіть дані блоку" required />
+    <input type="submit" value="Додати блок" />
+</form>
+
+<form method="post" asp-action="Import" enctype="multipart/form-data" class="export-import" style="display:inline;">
+    <input type="file" name="file" accept=".json" required />
+    <input type="submit" value="Імпорт з JSON" class="btn btn-info" />
+</form>
+
+<form method="post" asp-action="Export" style="display:inline; margin-left:10px;">
+    <input type="submit" value="Експорт у JSON" class="btn btn-success" />
+</form>
+
+<form method="post" asp-action="Search" class="search-result">
+    <input type="text" name="searchQuery" placeholder="Пошук за індексом" />
+    <input type="submit" value="Знайти" />
+</form>
+
+@if (!ViewBag.Valid)
+{
+    <p style="color:red; font-weight:bold; background:#ffe6e6; padding:10px; border-radius:5px;">
+        @ViewBag.IntegrityMessage
+        <br /><small>Ланцюг порушений.</small>
+    </p>
+}
+else
+{
+    <p style="color:green; font-weight:bold;">Ланцюг валідний.</p>
+}
+
+@if (ViewBag.FoundBlock != null)
+{
+    var found = (Block)ViewBag.FoundBlock;
+    <div class="search-result">
+        <h3>Знайдений блок:</h3>
+        <table class="table table-bordered">
+            <tr><th>Індекс</th><td>@found.Index</td></tr>
+            <tr><th>Дані</th><td>@found.Data</td></tr>
+            <tr><th>Час</th><td>@found.TimeStamp.ToString("dd MMMM yyyy р., HH:mm:ss")</td></tr>
+            <tr><th>PrevHash</th><td>@found.PrevHash</td></tr>
+            <tr><th>Hash</th><td>@found.Hash</td></tr>
+        </table>
+    </div>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Індекс</th>
+            <th>Дані</th>
+            <th>Час створення</th>
+            <th>PrevHash</th>
+            <th>Hash</th>
+            <th>Дії</th>
+        </tr>
+    </thead>
+    <tbody>
+    @{
+        var editedBlocks = ViewBag.EditedBlocks as HashSet<int> ?? new HashSet<int>();
+        int? minEdited = editedBlocks.Any() ? editedBlocks.Min() : null;
+    }
+    @foreach (var item in Model)
+    {
+        string rowClass = editedBlocks.Contains(item.Index)
+            ? "block-edited"
+            : (minEdited != null && item.Index > minEdited ? "block-after-edited" : "block-valid");
+
+        <tr class="@rowClass">
+            <td>@item.Index</td>
+            <td>@item.Data</td>
+            <td>@item.TimeStamp.ToString("dd MMMM yyyy р., HH:mm:ss")</td>
+            <td>@item.PrevHash</td>
+            <td>@item.Hash</td>
+            <td>
+                @Html.ActionLink("Редагувати", "Edit", new { id = item.Index }) |
+                @Html.ActionLink("Деталі", "Details", new { /* id=item.PrimaryKey */ }) |
+                @Html.ActionLink("Видалити", "Delete", new { /* id=item.PrimaryKey */ })
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
